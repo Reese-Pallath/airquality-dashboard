@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AQI Dashboard</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+        }
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        .label {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Air Quality Dashboard</h1>
+
+    <div class="card">
+        <div class="label">PM Dust (µg/m³)</div>
+        <div id="pm" class="value">--</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Gas (MQ135 raw)</div>
+        <div id="gas" class="value">--</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Temperature (°C)</div>
+        <div id="temp" class="value">--</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Pressure (hPa)</div>
+        <div id="pres" class="value">--</div>
+    </div>
+
+    <script>
+        // MQTT WebSocket connection
+        const options = {
+            username: "esp8266",
+            password: "Reese@12345",
+            connectTimeout: 4000,
+        };
+
+        const client = mqtt.connect(
+            "wss://853729f1d73d48578dbeb96aee31da4a.s1.eu.hivemq.cloud:8884/mqtt",
+            options
+        );
+
+        client.on("connect", () => {
+            console.log("Connected to HiveMQ Cloud");
+            client.subscribe("airquality/reese");
+        });
+
+        client.on("message", (topic, message) => {
+            const data = message.toString();
+            console.log("Received:", data);
+
+            const parts = data.split(",");
+            if (parts.length === 4) {
+                document.getElementById("pm").innerText = parts[0];
+                document.getElementById("gas").innerText = parts[1];
+                document.getElementById("temp").innerText = parts[2];
+                document.getElementById("pres").innerText = parts[3];
+            }
+        });
+    </script>
+
+</body>
+</html>
